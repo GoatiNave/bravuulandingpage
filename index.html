@@ -1,0 +1,1838 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bravuu — Prova social que vende. Automática.</title>
+<meta name="description" content="A Bravuu transforma depoimentos de alunos em prova social que vende — capturada automaticamente, organizada em um clique, exibida onde seu público precisa ver.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Ubuntu:wght@400;500;700&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,300&display=swap" rel="stylesheet">
+
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg:        #080810;
+    --bg-2:      #0E0E1A;
+    --bg-3:      #13131F;
+    --border:    rgba(255,255,255,0.07);
+    --border-md: rgba(255,255,255,0.12);
+    --purple:    #7b3fe4;
+    --purple-lt: #9b6ff0;
+    --purple-dk: #5a2db8;
+    --purple-gl: rgba(123,63,228,0.18);
+    --purple-gl2:rgba(123,63,228,0.08);
+    --green:     #22C55E;
+    --green-gl:  rgba(34,197,94,0.12);
+    --text:      #F1F0FA;
+    --text-2:    #A09DC0;
+    --text-3:    #5E5B78;
+    --radius:    14px;
+    --radius-lg: 22px;
+    --transition: 0.22s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  html { scroll-behavior: smooth; font-size: 16px; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+
+  /* ── NOISE TEXTURE ── */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0.5;
+  }
+
+  /* ── GLOW ORBS ── */
+  .orb {
+    position: fixed;
+    border-radius: 50%;
+    filter: blur(120px);
+    pointer-events: none;
+    z-index: 0;
+  }
+  .orb-1 { width: 600px; height: 600px; background: rgba(123,92,240,0.12); top: -200px; right: -200px; }
+  .orb-2 { width: 500px; height: 500px; background: rgba(123,92,240,0.07); bottom: 10%; left: -150px; }
+
+  /* ── LAYOUT ── */
+  .container {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 0 24px;
+    position: relative;
+    z-index: 1;
+  }
+
+  section { position: relative; z-index: 1; }
+
+  /* ── NAV ── */
+  nav {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 100;
+    padding: 18px 0;
+    background: rgba(8,8,16,0.8);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--border);
+    transition: var(--transition);
+  }
+
+  nav .container {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .nav-logo {
+    font-family: 'Ubuntu', sans-serif;
+    font-weight: 700;
+    font-size: 22px;
+    color: var(--text);
+    text-decoration: none;
+    letter-spacing: -0.5px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .nav-logo-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--purple);
+    display: inline-block;
+    box-shadow: 0 0 10px var(--purple);
+    animation: pulse-dot 2.5s ease-in-out infinite;
+  }
+
+  @keyframes pulse-dot {
+    0%, 100% { opacity: 1; box-shadow: 0 0 10px var(--purple); }
+    50%       { opacity: 0.6; box-shadow: 0 0 20px var(--purple-lt); }
+  }
+
+  .nav-cta {
+    background: var(--purple);
+    color: #fff;
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 600;
+    font-size: 14px;
+    padding: 9px 20px;
+    border-radius: 8px;
+    text-decoration: none;
+    transition: var(--transition);
+    white-space: nowrap;
+  }
+  .nav-cta:hover { background: var(--purple-lt); transform: translateY(-1px); }
+
+  /* ── HERO ── */
+  .hero {
+    padding: 160px 0 100px;
+    text-align: center;
+  }
+
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--purple-gl2);
+    border: 1px solid rgba(123,92,240,0.25);
+    padding: 6px 16px;
+    border-radius: 100px;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--purple-lt);
+    margin-bottom: 32px;
+    letter-spacing: 0.01em;
+  }
+
+  .badge-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--green);
+    box-shadow: 0 0 8px var(--green);
+    flex-shrink: 0;
+    animation: pulse-dot 2s ease-in-out infinite;
+  }
+
+  h1 {
+    font-family: 'Ubuntu', sans-serif;
+    font-size: clamp(36px, 6vw, 70px);
+    font-weight: 700;
+    line-height: 1.08;
+    letter-spacing: -1.5px;
+    color: var(--text);
+    max-width: 860px;
+    margin: 0 auto 24px;
+  }
+
+  h1 em {
+    font-style: normal;
+    background: linear-gradient(135deg, var(--purple-lt) 0%, #C084FC 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .hero-sub {
+    font-size: clamp(17px, 2.5vw, 21px);
+    color: var(--text-2);
+    max-width: 620px;
+    margin: 0 auto 48px;
+    line-height: 1.65;
+    font-weight: 300;
+  }
+
+  /* ── FORM ── */
+  .capture-form {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    max-width: 520px;
+    margin: 0 auto 16px;
+    background: var(--bg-2);
+    border: 1px solid var(--border-md);
+    border-radius: 12px;
+    padding: 6px 6px 6px 20px;
+    transition: var(--transition);
+  }
+  .capture-form:focus-within {
+    border-color: var(--purple);
+    box-shadow: 0 0 0 4px var(--purple-gl2);
+  }
+
+  .capture-form input {
+    flex: 1;
+    background: none;
+    border: none;
+    outline: none;
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    font-weight: 400;
+    min-width: 0;
+  }
+  .capture-form input::placeholder { color: var(--text-3); }
+
+  .btn-primary {
+    background: var(--purple);
+    color: #fff;
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 600;
+    font-size: 15px;
+    padding: 12px 24px;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: var(--transition);
+    position: relative;
+    overflow: hidden;
+  }
+  .btn-primary::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(255,255,255,0.15) 0%, transparent 60%);
+    pointer-events: none;
+  }
+  .btn-primary:hover { background: var(--purple-lt); transform: translateY(-1px); box-shadow: 0 8px 30px rgba(123,92,240,0.4); }
+  .btn-primary:active { transform: translateY(0); }
+
+  .form-meta {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 20px;
+    font-size: 13px;
+    color: var(--text-3);
+    flex-wrap: wrap;
+  }
+  .form-meta span { display: flex; align-items: center; gap: 5px; }
+  .form-meta svg { opacity: 0.7; }
+
+  /* ── SUCCESS STATE ── */
+  .success-state {
+    display: none;
+    background: var(--green-gl);
+    border: 1px solid rgba(34,197,94,0.25);
+    border-radius: 12px;
+    padding: 20px 28px;
+    max-width: 520px;
+    margin: 0 auto;
+    text-align: left;
+  }
+  .success-state.show { display: flex; align-items: center; gap: 16px; }
+  .success-title { font-weight: 600; color: var(--green); font-size: 15px; margin-bottom: 2px; }
+  .success-sub { color: var(--text-2); font-size: 13px; }
+
+  /* ── SOCIAL PROOF BAR ── */
+  .social-bar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 24px;
+    margin-top: 56px;
+    flex-wrap: wrap;
+  }
+  .social-bar-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    color: var(--text-3);
+  }
+  .social-avatars {
+    display: flex;
+  }
+  .social-avatar {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    border: 2px solid var(--bg);
+    margin-left: -8px;
+    background: var(--bg-3);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--purple-lt);
+  }
+  .social-avatar:first-child { margin-left: 0; }
+
+  .divider-dot { width: 3px; height: 3px; border-radius: 50%; background: var(--border-md); }
+
+  /* ── SECTION HEADERS ── */
+  .section-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--purple-lt);
+    margin-bottom: 16px;
+  }
+  .section-eyebrow::before {
+    content: '';
+    display: block;
+    width: 20px;
+    height: 2px;
+    background: var(--purple);
+    border-radius: 2px;
+  }
+
+  h2 {
+    font-family: 'Ubuntu', sans-serif;
+    font-size: clamp(28px, 4vw, 46px);
+    font-weight: 700;
+    letter-spacing: -0.8px;
+    line-height: 1.1;
+    color: var(--text);
+  }
+
+  h2 em {
+    font-style: normal;
+    background: linear-gradient(135deg, var(--purple-lt) 0%, #C084FC 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .section-desc {
+    font-size: 18px;
+    color: var(--text-2);
+    line-height: 1.65;
+    font-weight: 300;
+    max-width: 560px;
+    margin-top: 16px;
+  }
+
+  /* ── PAIN SECTION ── */
+  .pain-section { padding: 100px 0; }
+
+  .pain-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 16px;
+    margin-top: 56px;
+  }
+
+  @media (max-width: 680px) {
+    .pain-grid { grid-template-columns: 1fr; }
+  }
+
+  .pain-card {
+    background: var(--bg-2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 32px;
+    position: relative;
+    overflow: hidden;
+    transition: var(--transition);
+    opacity: 0;
+    transform: translateY(24px);
+  }
+  .pain-card.visible { opacity: 1; transform: translateY(0); }
+  .pain-card:hover {
+    border-color: var(--border-md);
+    transform: translateY(-2px);
+    box-shadow: 0 16px 40px rgba(0,0,0,0.3);
+  }
+
+  .pain-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(123,92,240,0.4), transparent);
+    opacity: 0;
+    transition: var(--transition);
+  }
+  .pain-card:hover::before { opacity: 1; }
+
+  .pain-icon {
+    font-size: 28px;
+    margin-bottom: 16px;
+    display: block;
+  }
+
+  .pain-card h3 {
+    font-family: 'Ubuntu', sans-serif;
+    font-size: 17px;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 10px;
+    letter-spacing: -0.2px;
+  }
+
+  .pain-card p {
+    font-size: 15px;
+    color: var(--text-2);
+    line-height: 1.6;
+    font-weight: 300;
+  }
+
+  .pain-bg-num {
+    position: absolute;
+    bottom: -20px;
+    right: -10px;
+    font-family: 'Ubuntu', sans-serif;
+    font-size: 120px;
+    font-weight: 700;
+    color: var(--text);
+    opacity: 0.03;
+    line-height: 1;
+    pointer-events: none;
+    user-select: none;
+  }
+
+  /* ── HOW IT WORKS ── */
+  .how-section { padding: 100px 0; }
+
+  .how-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 2px;
+    margin-top: 56px;
+    background: var(--border);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+  }
+
+  @media (max-width: 760px) {
+    .how-grid { grid-template-columns: 1fr; }
+  }
+
+  .how-step {
+    background: var(--bg-2);
+    padding: 40px 32px;
+    position: relative;
+    opacity: 0;
+    transform: translateY(20px);
+    transition: opacity 0.5s ease, transform 0.5s ease;
+  }
+  .how-step.visible { opacity: 1; transform: translateY(0); }
+  .how-step:hover { background: var(--bg-3); }
+
+  .step-num {
+    font-family: 'Ubuntu', sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    color: var(--purple);
+    text-transform: uppercase;
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .step-num::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border-md);
+  }
+
+  .step-icon {
+    width: 48px;
+    height: 48px;
+    background: var(--purple-gl);
+    border: 1px solid rgba(123,92,240,0.25);
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 20px;
+    font-size: 22px;
+  }
+
+  .how-step h3 {
+    font-family: 'Ubuntu', sans-serif;
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: -0.3px;
+    color: var(--text);
+    margin-bottom: 12px;
+  }
+
+  .how-step p {
+    font-size: 15px;
+    color: var(--text-2);
+    line-height: 1.65;
+    font-weight: 300;
+  }
+
+  /* ── FEATURES ── */
+  .features-section { padding: 100px 0; }
+
+  .features-layout {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 64px;
+    align-items: center;
+    margin-top: 56px;
+  }
+
+  @media (max-width: 840px) {
+    .features-layout { grid-template-columns: 1fr; gap: 40px; }
+  }
+
+  .feature-list {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .feature-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    padding: 18px 20px;
+    border-radius: var(--radius);
+    cursor: pointer;
+    transition: var(--transition);
+    border: 1px solid transparent;
+  }
+  .feature-item:hover, .feature-item.active {
+    background: var(--bg-2);
+    border-color: var(--border);
+  }
+  .feature-item.active { border-color: rgba(123,92,240,0.25); }
+
+  .feature-check {
+    width: 22px;
+    height: 22px;
+    border-radius: 6px;
+    background: var(--purple-gl);
+    border: 1px solid rgba(123,92,240,0.3);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+
+  .feature-item h4 {
+    font-family: 'Ubuntu', sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 4px;
+    letter-spacing: -0.1px;
+  }
+  .feature-item p {
+    font-size: 14px;
+    color: var(--text-2);
+    line-height: 1.55;
+    font-weight: 300;
+  }
+
+  .feature-visual {
+    background: var(--bg-2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    aspect-ratio: 1 / 1;
+    max-width: 440px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    position: relative;
+  }
+
+  .widget-header {
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .dot { width: 10px; height: 10px; border-radius: 50%; }
+  .dot-r { background: #FF5F57; }
+  .dot-y { background: #FEBC2E; }
+  .dot-g { background: #28C840; }
+
+  .widget-title { margin-left: 8px; font-size: 13px; color: var(--text-3); font-weight: 500; }
+
+  .widget-body { flex: 1; padding: 20px; overflow: hidden; }
+
+  .widget-stat-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-bottom: 20px;
+  }
+
+  .widget-stat {
+    background: var(--bg-3);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px;
+    text-align: center;
+  }
+  .widget-stat-num {
+    font-family: 'Ubuntu', sans-serif;
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--purple-lt);
+    letter-spacing: -0.5px;
+    line-height: 1;
+    margin-bottom: 4px;
+  }
+  .widget-stat-label { font-size: 11px; color: var(--text-3); }
+
+  .widget-testimonials { display: flex; flex-direction: column; gap: 10px; }
+
+  .widget-t {
+    background: var(--bg-3);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px;
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    transition: var(--transition);
+  }
+
+  .widget-t-avatar {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--purple-dk), var(--purple-lt));
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    font-weight: 700;
+    color: white;
+  }
+
+  .widget-t-name { font-size: 12px; font-weight: 600; color: var(--text); margin-bottom: 3px; }
+  .widget-t-text { font-size: 12px; color: var(--text-2); line-height: 1.4; }
+
+  .widget-t-stars { display: flex; gap: 2px; margin-bottom: 4px; }
+  .star { color: #F59E0B; font-size: 10px; }
+
+  .widget-badge {
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    background: var(--green-gl);
+    border: 1px solid rgba(34,197,94,0.2);
+    border-radius: 100px;
+    padding: 4px 10px;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--green);
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .widget-badge-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--green); animation: pulse-dot 2s infinite; }
+
+  /* ── TESTIMONIALS ── */
+  .testimonials-section { padding: 100px 0; }
+
+  .testimonials-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    margin-top: 56px;
+  }
+
+  @media (max-width: 900px) { .testimonials-grid { grid-template-columns: 1fr; } }
+  @media (min-width: 601px) and (max-width: 900px) {
+    .testimonials-grid { grid-template-columns: repeat(2, 1fr); }
+  }
+
+  .testimonial-card {
+    background: var(--bg-2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 32px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    transition: var(--transition);
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  .testimonial-card.visible { opacity: 1; transform: translateY(0); }
+  .testimonial-card:hover {
+    border-color: rgba(123,92,240,0.25);
+    transform: translateY(-3px);
+    box-shadow: 0 20px 50px rgba(0,0,0,0.3);
+  }
+
+  .t-stars { display: flex; gap: 3px; }
+  .t-star { color: #F59E0B; font-size: 15px; }
+
+  .t-quote {
+    font-size: 15px;
+    color: var(--text);
+    line-height: 1.7;
+    font-weight: 300;
+    flex: 1;
+  }
+  .t-quote strong { color: var(--text); font-weight: 600; }
+
+  .t-author {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding-top: 20px;
+    border-top: 1px solid var(--border);
+  }
+  .t-avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--purple-dk), var(--purple-lt));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    font-weight: 700;
+    color: white;
+    flex-shrink: 0;
+  }
+  .t-name { font-weight: 600; font-size: 14px; color: var(--text); }
+  .t-role { font-size: 13px; color: var(--text-3); }
+
+  /* ── PRICING ── */
+  .pricing-section { padding: 100px 0; }
+
+  .pricing-wrapper {
+    max-width: 600px;
+    margin: 56px auto 0;
+    position: relative;
+  }
+
+  .pricing-urgency {
+    background: rgba(239,68,68,0.08);
+    border: 1px solid rgba(239,68,68,0.2);
+    border-radius: 10px;
+    padding: 12px 20px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 16px;
+    font-size: 14px;
+    color: #FCA5A5;
+  }
+
+  .urgency-icon { font-size: 16px; flex-shrink: 0; }
+
+  .pricing-card {
+    background: var(--bg-2);
+    border: 1px solid rgba(123,92,240,0.35);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    box-shadow: 0 0 60px rgba(123,92,240,0.12);
+  }
+
+  .pricing-header {
+    padding: 40px 40px 32px;
+    border-bottom: 1px solid var(--border);
+    background: linear-gradient(135deg, rgba(123,92,240,0.08) 0%, transparent 60%);
+  }
+
+  .pricing-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: linear-gradient(135deg, var(--purple), var(--purple-lt));
+    color: white;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 5px 12px;
+    border-radius: 100px;
+    margin-bottom: 20px;
+  }
+
+  .price-row {
+    display: flex;
+    align-items: flex-end;
+    gap: 12px;
+    margin-bottom: 8px;
+  }
+
+  .price-main {
+    font-family: 'Ubuntu', sans-serif;
+    font-size: 60px;
+    font-weight: 700;
+    color: var(--text);
+    line-height: 1;
+    letter-spacing: -2px;
+  }
+  .price-main sup { font-size: 22px; letter-spacing: 0; vertical-align: super; }
+
+  .price-old {
+    font-size: 22px;
+    color: var(--text-3);
+    text-decoration: line-through;
+    line-height: 1;
+    margin-bottom: 6px;
+    font-family: 'Ubuntu', sans-serif;
+    font-weight: 700;
+  }
+
+  .price-period {
+    font-size: 14px;
+    color: var(--text-3);
+    margin-bottom: 6px;
+  }
+
+  .price-desc {
+    font-size: 14px;
+    color: var(--text-2);
+    line-height: 1.5;
+  }
+  .price-desc strong { color: var(--green); }
+
+  .pricing-body { padding: 32px 40px 40px; }
+
+  .pricing-features {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 32px;
+  }
+
+  @media (max-width: 500px) { .pricing-features { grid-template-columns: 1fr; } }
+
+  .pf-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 14px;
+    color: var(--text-2);
+  }
+  .pf-check {
+    width: 18px;
+    height: 18px;
+    border-radius: 5px;
+    background: var(--purple-gl);
+    border: 1px solid rgba(123,92,240,0.3);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .pricing-cta-wrap { display: flex; flex-direction: column; gap: 12px; }
+
+  .btn-pricing {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    background: linear-gradient(135deg, var(--purple) 0%, var(--purple-lt) 100%);
+    color: white;
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 700;
+    font-size: 16px;
+    padding: 16px 32px;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    text-decoration: none;
+    transition: var(--transition);
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 8px 30px rgba(123,92,240,0.35);
+    width: 100%;
+  }
+  .btn-pricing::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.12), transparent);
+    transition: 0.5s;
+  }
+  .btn-pricing:hover { transform: translateY(-2px); box-shadow: 0 14px 40px rgba(123,92,240,0.5); }
+  .btn-pricing:hover::before { left: 100%; }
+
+  .pricing-meta {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    font-size: 12px;
+    color: var(--text-3);
+    flex-wrap: wrap;
+  }
+  .pricing-meta span { display: flex; align-items: center; gap: 5px; }
+
+  /* ── FAQ ── */
+  .faq-section { padding: 100px 0; }
+
+  .faq-list {
+    max-width: 720px;
+    margin: 56px auto 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .faq-item {
+    background: var(--bg-2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    transition: var(--transition);
+  }
+  .faq-item:hover { border-color: var(--border-md); }
+  .faq-item.open { border-color: rgba(123,92,240,0.25); }
+
+  .faq-q {
+    width: 100%;
+    background: none;
+    border: none;
+    padding: 22px 28px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    cursor: pointer;
+    text-align: left;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--text);
+    transition: var(--transition);
+  }
+
+  .faq-icon {
+    width: 24px;
+    height: 24px;
+    border-radius: 6px;
+    border: 1px solid var(--border-md);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    transition: var(--transition);
+    font-size: 16px;
+    color: var(--purple-lt);
+    font-weight: 300;
+  }
+  .faq-item.open .faq-icon { background: var(--purple-gl); border-color: rgba(123,92,240,0.3); transform: rotate(45deg); }
+
+  .faq-a {
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  .faq-item.open .faq-a { max-height: 300px; }
+
+  .faq-a-inner {
+    padding: 0 28px 22px;
+    font-size: 15px;
+    color: var(--text-2);
+    line-height: 1.7;
+    font-weight: 300;
+  }
+  .faq-a-inner strong { color: var(--text); font-weight: 600; }
+
+  /* ── FINAL CTA ── */
+  .final-cta-section { padding: 100px 0 140px; }
+
+  .final-cta-card {
+    background: var(--bg-2);
+    border: 1px solid rgba(123,92,240,0.25);
+    border-radius: 28px;
+    padding: 80px 48px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 0 80px rgba(123,92,240,0.1);
+  }
+
+  .final-cta-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 60%;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(123,92,240,0.6), transparent);
+  }
+
+  .final-cta-card h2 {
+    font-size: clamp(28px, 4vw, 48px);
+    margin-bottom: 16px;
+  }
+
+  .final-cta-card p {
+    font-size: 18px;
+    color: var(--text-2);
+    font-weight: 300;
+    margin-bottom: 40px;
+    line-height: 1.65;
+  }
+
+  .final-form {
+    display: flex;
+    gap: 10px;
+    max-width: 480px;
+    margin: 0 auto 16px;
+  }
+
+  @media (max-width: 520px) { .final-form { flex-direction: column; } }
+
+  .final-form input {
+    flex: 1;
+    background: var(--bg);
+    border: 1px solid var(--border-md);
+    border-radius: 10px;
+    padding: 14px 18px;
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    outline: none;
+    transition: var(--transition);
+  }
+  .final-form input:focus { border-color: var(--purple); box-shadow: 0 0 0 4px var(--purple-gl2); }
+  .final-form input::placeholder { color: var(--text-3); }
+
+  .final-form .btn-primary { border-radius: 10px; padding: 14px 28px; }
+
+  .final-meta { font-size: 13px; color: var(--text-3); }
+  .final-meta a { color: var(--purple-lt); text-decoration: none; }
+
+  .cta-bg-b {
+    position: absolute;
+    right: -40px;
+    bottom: -60px;
+    font-family: 'Ubuntu', sans-serif;
+    font-size: 300px;
+    font-weight: 700;
+    color: var(--text);
+    opacity: 0.02;
+    line-height: 1;
+    user-select: none;
+    pointer-events: none;
+  }
+
+  /* ── FOOTER ── */
+  footer {
+    padding: 40px 0;
+    border-top: 1px solid var(--border);
+  }
+
+  footer .container {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 16px;
+  }
+
+  .footer-logo {
+    font-family: 'Ubuntu', sans-serif;
+    font-weight: 700;
+    font-size: 18px;
+    color: var(--text);
+    letter-spacing: -0.5px;
+    text-decoration: none;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .footer-meta {
+    font-size: 13px;
+    color: var(--text-3);
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    flex-wrap: wrap;
+  }
+  .footer-meta a { color: var(--text-3); text-decoration: none; transition: var(--transition); }
+  .footer-meta a:hover { color: var(--text-2); }
+
+  /* ── ANIMATE IN ── */
+  .fade-up {
+    opacity: 0;
+    transform: translateY(28px);
+    transition: opacity 0.6s ease, transform 0.6s ease;
+  }
+  .fade-up.visible { opacity: 1; transform: translateY(0); }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 640px) {
+    nav .nav-cta { display: none; }
+    .capture-form { flex-direction: column; padding: 12px; gap: 8px; }
+    .capture-form input { width: 100%; text-align: center; }
+    .btn-primary { width: 100%; }
+    .final-cta-card { padding: 48px 24px; }
+    .features-layout { grid-template-columns: 1fr; }
+    .pricing-header, .pricing-body { padding-left: 24px; padding-right: 24px; }
+  }
+
+  /* ── COUNTER ANIMATION ── */
+  .counter { display: inline; }
+
+  /* ── SCROLL INDICATOR ── */
+  .scroll-prog {
+    position: fixed;
+    top: 0;
+    left: 0;
+    height: 2px;
+    background: linear-gradient(90deg, var(--purple), var(--purple-lt));
+    z-index: 200;
+    width: 0%;
+    transition: width 0.1s linear;
+  }
+</style>
+</head>
+<body>
+
+<div class="scroll-prog" id="scrollProg"></div>
+<div class="orb orb-1"></div>
+<div class="orb orb-2"></div>
+
+<!-- NAV -->
+<nav>
+  <div class="container">
+    <a href="#" class="nav-logo">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 281.4" height="28" aria-label="Bravuu">
+        <defs><style>.nl0{fill:#f5f0ff}.nl1{fill:#7b3fe4}</style></defs>
+        <path class="nl0" d="M201.78,178.7c0,13.45-1.98,25.61-5.92,36.5-3.95,10.88-9.66,20.17-17.13,27.85-7.47,7.68-16.65,13.61-27.53,17.77s-23.27,6.24-37.14,6.24c-5.76,0-11.79-.27-18.09-.8-6.3-.53-12.49-1.23-18.57-2.08-6.08-.85-11.9-1.87-17.45-3.04-.06-.01-.11-.02-.17-.04-8.51-1.8-14.56-9.38-14.56-18.08V22.16l47.7-7.68v83.88c5.33-2.35,10.89-4.16,16.65-5.44s11.95-1.92,18.57-1.92c11.95,0,22.52,2.08,31.69,6.24s16.86,10.08,23.05,17.77c6.19,7.68,10.89,16.92,14.09,27.69,3.2,10.78,4.8,22.79,4.8,36.02v-.02ZM153.12,177.42c0-30.73-11.31-46.1-33.93-46.1-4.91,0-9.76.64-14.57,1.92-4.8,1.28-8.7,2.88-11.68,4.8v86.76c2.35.43,5.33.8,8.96,1.12,3.63.32,7.57.48,11.85.48,13.02,0,22.83-4.48,29.45-13.45,6.61-8.96,9.92-20.81,9.92-35.54h0Z"/>
+        <path class="nl0" d="M320.87,136.77c-4.27-1.07-9.28-2.19-15.05-3.36-5.76-1.17-11.96-1.76-18.57-1.76-2.99,0-6.56.27-10.73.8-4.16.54-7.31,1.12-9.44,1.76v128.7h-47.7V103.47c8.53-2.99,18.62-5.81,30.25-8.49,11.63-2.66,24.6-4,38.9-4,2.56,0,5.65.16,9.28.48s7.25.75,10.89,1.28c3.63.54,7.25,1.18,10.88,1.92,3.63.75,6.72,1.65,9.28,2.72l-8,39.38h0Z"/>
+        <path class="nl0" d="M392.58,90.02c14.08,0,25.82,1.6,35.22,4.8,9.39,3.2,16.91,7.8,22.57,13.77,5.65,5.98,9.65,13.24,12.01,21.77,2.35,8.54,3.52,18.04,3.52,28.49v71.21c0,16.47-11.88,30.55-28.13,33.26-.12.02-.24.04-.36.06-12.16,2.03-26.89,3.04-44.18,3.04-10.88,0-20.76-.96-29.61-2.88-8.86-1.92-16.49-5.07-22.89-9.44-6.4-4.37-11.31-10.08-14.73-17.13-3.42-7.04-5.12-15.69-5.12-25.93s1.97-18.14,5.92-24.97,9.23-12.27,15.85-16.33c6.61-4.05,14.19-6.99,22.73-8.8,8.53-1.81,17.39-2.72,26.57-2.72,6.19,0,11.69.27,16.49.8,4.8.54,8.69,1.23,11.69,2.08v-4.48c0-8.11-2.46-14.62-7.36-19.53-4.91-4.91-13.45-7.36-25.61-7.36-8.11,0-16.12.59-24.01,1.76-7.9,1.18-14.73,2.83-20.49,4.96l-6.08-38.42c2.77-.85,6.24-1.76,10.41-2.72,4.16-.96,8.69-1.81,13.61-2.56,4.91-.74,10.08-1.39,15.53-1.92,5.44-.53,10.93-.8,16.49-.8h-.04ZM396.42,229.61c4.69,0,9.17-.11,13.45-.32,4.27-.21,7.68-.53,10.24-.96v-36.18c-1.92-.43-4.8-.85-8.64-1.28-3.84-.43-7.37-.64-10.57-.64-4.48,0-8.7.27-12.65.8-3.95.54-7.42,1.55-10.41,3.04-2.99,1.5-5.34,3.52-7.04,6.08-1.71,2.56-2.56,5.76-2.56,9.61,0,7.47,2.51,12.64,7.52,15.53,5.01,2.88,11.89,4.32,20.65,4.32h.01Z"/>
+        <path class="nl0" d="M531.76,262.9c-10.92-21.34-22.02-46.31-33.26-74.91-11.25-28.6-21.9-59.76-31.97-93.48h50.58c2.14,8.32,4.66,17.34,7.56,27.05,2.89,9.72,5.89,19.53,9,29.45,3.11,9.93,6.21,19.58,9.32,28.97s6.17,17.93,9.17,25.61c2.78-7.68,5.78-16.22,8.99-25.61,3.21-9.39,6.37-19.05,9.48-28.97s6.11-19.74,9-29.45c2.89-9.71,5.41-18.73,7.55-27.05h49.33c-10.06,33.72-20.71,64.88-31.95,93.48s-22.31,53.57-33.23,74.91h-39.59.02Z"/>
+        <path class="nl1" d="M786.35,257.14c-8.11,2.35-18.57,4.54-31.37,6.56-12.81,2.03-26.25,3.04-40.34,3.04s-26.2-1.92-35.69-5.76c-9.5-3.84-17.02-9.23-22.57-16.17-5.55-6.93-9.5-15.2-11.84-24.81-2.35-9.6-3.52-20.17-3.52-31.69v-93.8h47.7v88.04c0,15.37,2.03,26.47,6.08,33.3s11.63,10.24,22.73,10.24c3.41,0,7.04-.16,10.88-.48,3.84-.32,7.25-.69,10.24-1.12V94.51h47.7v162.63h0Z"/>
+        <path class="nl1" d="M955.7,257.14c-8.11,2.35-18.57,4.54-31.37,6.56-12.81,2.03-26.25,3.04-40.34,3.04s-26.2-1.92-35.69-5.76c-9.5-3.84-17.02-9.23-22.57-16.17-5.55-6.93-9.5-15.2-11.84-24.81-2.35-9.6-3.52-20.17-3.52-31.69v-93.8h47.7v88.04c0,15.37,2.03,26.47,6.08,33.3s11.63,10.24,22.73,10.24c3.41,0,7.04-.16,10.88-.48,3.84-.32,7.25-.69,10.24-1.12V94.51h47.7v162.63h0Z"/>
+      </svg>
+    </a>
+    <a href="#lista-espera" class="nav-cta">Garantir acesso antecipado →</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="container">
+    <div class="badge fade-up visible">
+      <span class="badge-dot"></span>
+      Pré-lançamento · Vagas de founders abertas
+    </div>
+
+    <h1 class="fade-up visible">
+      Seus alunos têm resultados.<br>
+      Você tem <em>prints perdidos</em><br>no WhatsApp.
+    </h1>
+
+    <p class="hero-sub fade-up visible">
+      A Bravuu transforma depoimentos em prova social que vende — capturada automaticamente, organizada em um clique, exibida onde seu público precisa ver.
+    </p>
+
+    <div id="heroFormWrap" class="fade-up visible">
+      <div class="capture-form" id="heroForm">
+        <input type="email" id="heroEmail" placeholder="seu@email.com" autocomplete="email">
+        <button class="btn-primary" onclick="submitForm('heroEmail','heroFormWrap','heroSuccess')">
+          Garantir acesso gratuito →
+        </button>
+      </div>
+      <div class="success-state" id="heroSuccess">
+        <div style="font-size:28px">🎉</div>
+        <div>
+          <div class="success-title">Você está na lista!</div>
+          <div class="success-sub">Te avisamos antes de todo mundo. Preço de founder garantido.</div>
+        </div>
+      </div>
+      <div class="form-meta">
+        <span>
+          <svg width="13" height="13" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+          30 dias grátis
+        </span>
+        <span>
+          <svg width="13" height="13" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+          R$97/mês para sempre
+        </span>
+        <span>
+          <svg width="13" height="13" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+          Sem cartão agora
+        </span>
+      </div>
+    </div>
+
+    <div class="social-bar fade-up visible" style="transition-delay:0.3s">
+      <div class="social-bar-item">
+        <div class="social-avatars">
+          <div class="social-avatar">M</div>
+          <div class="social-avatar">R</div>
+          <div class="social-avatar">J</div>
+          <div class="social-avatar">A</div>
+        </div>
+        <span><strong style="color:var(--text)">47 produtores</strong> já garantiram acesso</span>
+      </div>
+      <div class="divider-dot"></div>
+      <div class="social-bar-item">🇧🇷 Feito para o mercado brasileiro</div>
+      <div class="divider-dot"></div>
+      <div class="social-bar-item">🔌 Integra com Hotmart e Kiwify</div>
+    </div>
+  </div>
+</section>
+
+<!-- DOR -->
+<section class="pain-section">
+  <div class="container">
+    <div class="section-eyebrow">O problema</div>
+    <h2>Você sabe que prova social vende.<br>O problema é <em>coletar</em>.</h2>
+    <p class="section-desc">Cada depoimento perdido é uma objeção que você não derrubou. E depoimento que não aparece, não existe.</p>
+
+    <div class="pain-grid">
+      <div class="pain-card">
+        <span class="pain-icon">💬</span>
+        <h3>O depoimento morre no WhatsApp</h3>
+        <p>Você pede, metade não responde, a outra metade manda um áudio de 3 minutos que você jamais vai publicar.</p>
+        <span class="pain-bg-num">01</span>
+      </div>
+      <div class="pain-card">
+        <span class="pain-icon">🗂️</span>
+        <h3>Prints espalhados em 7 lugares</h3>
+        <p>Há um no Stories do Instagram, outro no e-mail, um terceiro numa pasta que você não lembra o nome. Na hora do lançamento, você não acha nada.</p>
+        <span class="pain-bg-num">02</span>
+      </div>
+      <div class="pain-card">
+        <span class="pain-icon">⏰</span>
+        <h3>Você lembra na véspera do lançamento</h3>
+        <p>A prova social não é algo que se improvisa. Quem não coletou o ano todo não tem o que exibir quando mais importa.</p>
+        <span class="pain-bg-num">03</span>
+      </div>
+      <div class="pain-card">
+        <span class="pain-icon">🖱️</span>
+        <h3>Copiar depoimento à mão. Em 2025.</h3>
+        <p>Você copia texto, recorta print, coloca no Canva, formata, exporta. Com 200 alunos. Toda vez. Isso não escala.</p>
+        <span class="pain-bg-num">04</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section class="how-section">
+  <div class="container">
+    <div style="text-align:center">
+      <div class="section-eyebrow" style="justify-content:center">Como funciona</div>
+      <h2>Três etapas. <em>Zero trabalho manual.</em></h2>
+      <p class="section-desc" style="margin:16px auto 0">Da coleta à exibição, a Bravuu faz o trabalho pesado enquanto você foca no seu produto.</p>
+    </div>
+
+    <div class="how-grid">
+      <div class="how-step">
+        <div class="step-num">01</div>
+        <div class="step-icon">🔗</div>
+        <h3>Conecta sua turma</h3>
+        <p>Um link personalizado é enviado automaticamente para seus alunos após a conclusão ou no momento certo da jornada.</p>
+      </div>
+      <div class="how-step" style="transition-delay:0.1s">
+        <div class="step-num">02</div>
+        <div class="step-icon">✍️</div>
+        <h3>Alunos respondem</h3>
+        <p>Formulário guiado e inteligente coleta texto, foto, vídeo e avaliação. Sem fricção, sem sair do celular.</p>
+      </div>
+      <div class="how-step" style="transition-delay:0.2s">
+        <div class="step-num">03</div>
+        <div class="step-icon">🚀</div>
+        <h3>Você exibe e vende</h3>
+        <p>Widget embedável pronto para Hotmart, Kiwify ou qualquer página. Atualiza em tempo real. Nenhuma linha de código.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURES -->
+<section class="features-section">
+  <div class="container">
+    <div class="section-eyebrow">Funcionalidades</div>
+    <h2>Tudo que você precisa.<br><em>Nada</em> que você não precisa.</h2>
+
+    <div class="features-layout">
+      <div class="feature-list" id="featureList">
+        <div class="feature-item active" data-idx="0">
+          <div class="feature-check">
+            <svg width="12" height="12" fill="none" viewBox="0 0 24 24" stroke="var(--purple-lt)" stroke-width="3"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+          </div>
+          <div>
+            <h4>Coleta automática por link</h4>
+            <p>Envie para seus alunos em um clique. Eles respondem no celular em menos de 2 minutos.</p>
+          </div>
+        </div>
+        <div class="feature-item" data-idx="1">
+          <div class="feature-check">
+            <svg width="12" height="12" fill="none" viewBox="0 0 24 24" stroke="var(--purple-lt)" stroke-width="3"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+          </div>
+          <div>
+            <h4>Dashboard organizado</h4>
+            <p>Todos os depoimentos em um só lugar. Filtre por produto, turma, avaliação ou data.</p>
+          </div>
+        </div>
+        <div class="feature-item" data-idx="2">
+          <div class="feature-check">
+            <svg width="12" height="12" fill="none" viewBox="0 0 24 24" stroke="var(--purple-lt)" stroke-width="3"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+          </div>
+          <div>
+            <h4>Widget embedável</h4>
+            <p>Uma linha de código. Funciona em qualquer página, atualiza automaticamente.</p>
+          </div>
+        </div>
+        <div class="feature-item" data-idx="3">
+          <div class="feature-check">
+            <svg width="12" height="12" fill="none" viewBox="0 0 24 24" stroke="var(--purple-lt)" stroke-width="3"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+          </div>
+          <div>
+            <h4>Integração com Hotmart e Kiwify</h4>
+            <p>Conecta direto às suas turmas. Sem configuração manual, sem planilha.</p>
+          </div>
+        </div>
+        <div class="feature-item" data-idx="4">
+          <div class="feature-check">
+            <svg width="12" height="12" fill="none" viewBox="0 0 24 24" stroke="var(--purple-lt)" stroke-width="3"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+          </div>
+          <div>
+            <h4>Export para imagem</h4>
+            <p>Gere cards prontos para Instagram, Stories e campanhas. Design da sua marca.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- FEATURE VISUAL MOCKUP -->
+      <div class="feature-visual fade-up">
+        <div class="widget-header">
+          <div class="dot dot-r"></div>
+          <div class="dot dot-y"></div>
+          <div class="dot dot-g"></div>
+          <span class="widget-title">bravuu — dashboard</span>
+        </div>
+        <div class="widget-badge">
+          <span class="widget-badge-dot"></span>
+          3 novos hoje
+        </div>
+        <div class="widget-body">
+          <div class="widget-stat-row">
+            <div class="widget-stat">
+              <div class="widget-stat-num" data-target="142">0</div>
+              <div class="widget-stat-label">depoimentos</div>
+            </div>
+            <div class="widget-stat">
+              <div class="widget-stat-num" data-target="4.9">0</div>
+              <div class="widget-stat-label">nota média</div>
+            </div>
+            <div class="widget-stat">
+              <div class="widget-stat-num" data-target="87">0</div>
+              <div class="widget-stat-label">% taxa resp.</div>
+            </div>
+          </div>
+          <div class="widget-testimonials">
+            <div class="widget-t">
+              <div class="widget-t-avatar">MR</div>
+              <div>
+                <div class="widget-t-stars">
+                  <span class="star">★</span><span class="star">★</span><span class="star">★</span><span class="star">★</span><span class="star">★</span>
+                </div>
+                <div class="widget-t-name">Maria Rodrigues</div>
+                <div class="widget-t-text">Melhor investimento do ano. Em 3 meses já recuperei tudo.</div>
+              </div>
+            </div>
+            <div class="widget-t">
+              <div class="widget-t-avatar">JS</div>
+              <div>
+                <div class="widget-t-stars">
+                  <span class="star">★</span><span class="star">★</span><span class="star">★</span><span class="star">★</span><span class="star">★</span>
+                </div>
+                <div class="widget-t-name">João Silva</div>
+                <div class="widget-t-text">O suporte é incrível e o conteúdo transformou minha carreira.</div>
+              </div>
+            </div>
+            <div class="widget-t">
+              <div class="widget-t-avatar">AC</div>
+              <div>
+                <div class="widget-t-stars">
+                  <span class="star">★</span><span class="star">★</span><span class="star">★</span><span class="star">★</span><span class="star">★</span>
+                </div>
+                <div class="widget-t-name">Ana Costa</div>
+                <div class="widget-t-text">Recomendo sem hesitar. Resultado real e rápido.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TESTIMONIALS -->
+<section class="testimonials-section">
+  <div class="container">
+    <div style="text-align:center">
+      <div class="section-eyebrow" style="justify-content:center">Primeiras impressões</div>
+      <h2>O que produtores estão <em>falando</em>.</h2>
+      <p class="section-desc" style="margin:16px auto 0">Conversamos com mais de 30 produtores antes de escrever uma linha de código. Isso é o que ouvimos.</p>
+    </div>
+
+    <div class="testimonials-grid">
+      <div class="testimonial-card">
+        <div class="t-stars">
+          <span class="t-star">★</span><span class="t-star">★</span><span class="t-star">★</span><span class="t-star">★</span><span class="t-star">★</span>
+        </div>
+        <p class="t-quote">
+          "Perco literalmente <strong>horas por lançamento</strong> garimpando depoimento no WhatsApp, Instagram, e-mail... Uma ferramenta que organizasse isso <strong>automaticamente mudaria tudo</strong> pra mim."
+        </p>
+        <div class="t-author">
+          <div class="t-avatar">CF</div>
+          <div>
+            <div class="t-name">Carla Fernandes</div>
+            <div class="t-role">Produtora de cursos · 3.200 alunos</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="testimonial-card" style="transition-delay:0.12s">
+        <div class="t-stars">
+          <span class="t-star">★</span><span class="t-star">★</span><span class="t-star">★</span><span class="t-star">★</span><span class="t-star">★</span>
+        </div>
+        <p class="t-quote">
+          "Minha taxa de conversão despencou no último lançamento porque <strong>não tinha prova social nova</strong>. As antigas eram de 2 anos atrás. Precisava de um sistema, não de mais uma tarefa no Notion."
+        </p>
+        <div class="t-author">
+          <div class="t-avatar">RM</div>
+          <div>
+            <div class="t-name">Rafael Moura</div>
+            <div class="t-role">Infoprodutor · Nicho de finanças</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="testimonial-card" style="transition-delay:0.24s">
+        <div class="t-stars">
+          <span class="t-star">★</span><span class="t-star">★</span><span class="t-star">★</span><span class="t-star">★</span><span class="t-star">★</span>
+        </div>
+        <p class="t-quote">
+          "Uso ActiveCampaign, Hotmart, Canva Pro, CapCut. <strong>R$97 por mês é o preço de um almoço</strong> se a ferramenta realmente funcionar. A Bravuu resolveria uma dor que eu tinha há 2 anos."
+        </p>
+        <div class="t-author">
+          <div class="t-avatar">PO</div>
+          <div>
+            <div class="t-name">Paula Oliveira</div>
+            <div class="t-role">Criadora de cursos · Nicho de saúde</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PRICING -->
+<section class="pricing-section" id="lista-espera">
+  <div class="container">
+    <div style="text-align:center">
+      <div class="section-eyebrow" style="justify-content:center">Oferta founders</div>
+      <h2>Entre antes. <em>Pague menos para sempre.</em></h2>
+      <p class="section-desc" style="margin:16px auto 0">O preço de founders é travado na sua conta para sempre. Sem reajuste, sem surpresa.</p>
+    </div>
+
+    <div class="pricing-wrapper">
+      <div class="pricing-urgency">
+        <span class="urgency-icon">🔥</span>
+        <span>Restam <strong id="vagas">11 vagas</strong> de founders. Fechamos em <strong id="countdown">–</strong>.</span>
+      </div>
+
+      <div class="pricing-card">
+        <div class="pricing-header">
+          <div class="pricing-tag">⚡ Founders — Acesso antecipado</div>
+          <div class="price-row">
+            <div class="price-main"><sup>R$</sup>97</div>
+            <div>
+              <div class="price-old">R$197</div>
+              <div class="price-period">/mês · cobrado mensalmente</div>
+            </div>
+          </div>
+          <p class="price-desc">
+            <strong>30 dias grátis</strong> para testar tudo. Cancele quando quiser. O preço de R$97 fica travado na sua conta para sempre — quando lançarmos oficialmente, novos clientes pagam R$197.
+          </p>
+        </div>
+
+        <div class="pricing-body">
+          <div class="pricing-features">
+            <div class="pf-item">
+              <div class="pf-check">
+                <svg width="10" height="10" fill="none" viewBox="0 0 24 24" stroke="var(--purple-lt)" stroke-width="3"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+              </div>
+              Coleta automática
+            </div>
+            <div class="pf-item">
+              <div class="pf-check">
+                <svg width="10" height="10" fill="none" viewBox="0 0 24 24" stroke="var(--purple-lt)" stroke-width="3"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+              </div>
+              Dashboard completo
+            </div>
+            <div class="pf-item">
+              <div class="pf-check">
+                <svg width="10" height="10" fill="none" viewBox="0 0 24 24" stroke="var(--purple-lt)" stroke-width="3"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+              </div>
+              Widget embedável
+            </div>
+            <div class="pf-item">
+              <div class="pf-check">
+                <svg width="10" height="10" fill="none" viewBox="0 0 24 24" stroke="var(--purple-lt)" stroke-width="3"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+              </div>
+              Hotmart + Kiwify
+            </div>
+            <div class="pf-item">
+              <div class="pf-check">
+                <svg width="10" height="10" fill="none" viewBox="0 0 24 24" stroke="var(--purple-lt)" stroke-width="3"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+              </div>
+              Export para imagem
+            </div>
+            <div class="pf-item">
+              <div class="pf-check">
+                <svg width="10" height="10" fill="none" viewBox="0 0 24 24" stroke="var(--purple-lt)" stroke-width="3"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+              </div>
+              Suporte prioritário
+            </div>
+          </div>
+
+          <div class="pricing-cta-wrap">
+            <div id="pricingFormWrap">
+              <div style="display:flex;gap:10px;margin-bottom:12px">
+                <input type="email" id="pricingEmail" placeholder="seu@email.com"
+                  style="flex:1;background:var(--bg);border:1px solid var(--border-md);border-radius:10px;padding:14px 18px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:15px;outline:none;transition:var(--transition)">
+                <button class="btn-pricing" onclick="submitForm('pricingEmail','pricingFormWrap','pricingSuccess')" style="width:auto;flex-shrink:0">
+                  Garantir vaga →
+                </button>
+              </div>
+              <div id="pricingSuccess" class="success-state">
+                <div style="font-size:28px">🎉</div>
+                <div>
+                  <div class="success-title">Vaga garantida! Preço travado.</div>
+                  <div class="success-sub">Te avisamos no lançamento. Preço de R$97 para sempre.</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="pricing-meta">
+              <span>🔒 Sem cartão agora</span>
+              <span>✓ 30 dias grátis</span>
+              <span>✓ Cancela quando quiser</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section class="faq-section">
+  <div class="container">
+    <div style="text-align:center">
+      <div class="section-eyebrow" style="justify-content:center">FAQ</div>
+      <h2>Perguntas <em>frequentes</em>.</h2>
+    </div>
+
+    <div class="faq-list">
+      <div class="faq-item">
+        <button class="faq-q" onclick="toggleFaq(this)">
+          Quando a Bravuu vai lançar oficialmente?
+          <span class="faq-icon">+</span>
+        </button>
+        <div class="faq-a">
+          <div class="faq-a-inner">
+            O MVP está previsto para os próximos <strong>30 a 45 dias</strong>. Quem entrar na lista de espera agora receberá acesso antecipado antes do lançamento público, com suporte direto da fundação para os primeiros testes.
+          </div>
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <button class="faq-q" onclick="toggleFaq(this)">
+          Como funciona o período de 30 dias grátis?
+          <span class="faq-icon">+</span>
+        </button>
+        <div class="faq-a">
+          <div class="faq-a-inner">
+            Você tem acesso completo à plataforma por <strong>30 dias sem pagar nada</strong> e sem precisar cadastrar cartão de crédito. Se gostar e decidir continuar, você começa a pagar R$97/mês — preço de founders, travado para sempre. Se não gostar, é só sair. Sem contrato, sem cobrança automática surpresa.
+          </div>
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <button class="faq-q" onclick="toggleFaq(this)">
+          Funciona com qualquer plataforma de cursos?
+          <span class="faq-icon">+</span>
+        </button>
+        <div class="faq-a">
+          <div class="faq-a-inner">
+            No lançamento, a Bravuu terá integração nativa com <strong>Hotmart e Kiwify</strong>. Para outras plataformas, você pode usar o link de coleta manualmente ou via integração por webhook. Estamos mapeando as próximas integrações com base no feedback dos founders.
+          </div>
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <button class="faq-q" onclick="toggleFaq(this)">
+          Preciso saber programar ou mexer em código?
+          <span class="faq-icon">+</span>
+        </button>
+        <div class="faq-a">
+          <div class="faq-a-inner">
+            <strong>Zero código.</strong> O widget de exibição é instalado com um copia-e-cola de uma única linha — igual ao que você faz com o pixel do Facebook. A coleta de depoimentos é feita por um link enviado para seus alunos. Nenhuma etapa exige conhecimento técnico.
+          </div>
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <button class="faq-q" onclick="toggleFaq(this)">
+          O preço de R$97 realmente fica para sempre?
+          <span class="faq-icon">+</span>
+        </button>
+        <div class="faq-a">
+          <div class="faq-a-inner">
+            Sim. Esse é o compromisso com os founders. <strong>Enquanto sua assinatura estiver ativa, o valor nunca muda</strong>. Quando a Bravuu lançar oficialmente para o público geral, o preço vai para R$197/mês — mas quem entrou agora, fica no R$97 para sempre. É um obrigado antecipado por confiar antes do produto existir.
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FINAL CTA -->
+<section class="final-cta-section">
+  <div class="container">
+    <div class="final-cta-card fade-up">
+      <span class="cta-bg-b">B</span>
+      <h2>Você já tem<br>os depoimentos.<br>Só falta <em>o sistema.</em></h2>
+      <p>Entre na lista agora. 30 dias grátis.<br>Preço de founder travado para sempre.</p>
+
+      <div id="finalFormWrap">
+        <div class="final-form">
+          <input type="email" id="finalEmail" placeholder="seu@email.com" autocomplete="email">
+          <button class="btn-primary" onclick="submitForm('finalEmail','finalFormWrap','finalSuccess')">
+            Garantir acesso →
+          </button>
+        </div>
+        <div class="success-state" id="finalSuccess" style="max-width:480px;margin:0 auto">
+          <div style="font-size:28px">🎉</div>
+          <div>
+            <div class="success-title">Você está na lista!</div>
+            <div class="success-sub">Preço de founder garantido. Te avisamos antes de todo mundo.</div>
+          </div>
+        </div>
+        <p class="final-meta">Sem cartão agora · Cancele quando quiser · <a href="#">Política de privacidade</a></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="container">
+    <a href="#" class="footer-logo">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 281.4" height="22" aria-label="Bravuu">
+        <defs><style>.fl0{fill:#f5f0ff}.fl1{fill:#7b3fe4}</style></defs>
+        <path class="fl0" d="M201.78,178.7c0,13.45-1.98,25.61-5.92,36.5-3.95,10.88-9.66,20.17-17.13,27.85-7.47,7.68-16.65,13.61-27.53,17.77s-23.27,6.24-37.14,6.24c-5.76,0-11.79-.27-18.09-.8-6.3-.53-12.49-1.23-18.57-2.08-6.08-.85-11.9-1.87-17.45-3.04-.06-.01-.11-.02-.17-.04-8.51-1.8-14.56-9.38-14.56-18.08V22.16l47.7-7.68v83.88c5.33-2.35,10.89-4.16,16.65-5.44s11.95-1.92,18.57-1.92c11.95,0,22.52,2.08,31.69,6.24s16.86,10.08,23.05,17.77c6.19,7.68,10.89,16.92,14.09,27.69,3.2,10.78,4.8,22.79,4.8,36.02v-.02ZM153.12,177.42c0-30.73-11.31-46.1-33.93-46.1-4.91,0-9.76.64-14.57,1.92-4.8,1.28-8.7,2.88-11.68,4.8v86.76c2.35.43,5.33.8,8.96,1.12,3.63.32,7.57.48,11.85.48,13.02,0,22.83-4.48,29.45-13.45,6.61-8.96,9.92-20.81,9.92-35.54h0Z"/>
+        <path class="fl0" d="M320.87,136.77c-4.27-1.07-9.28-2.19-15.05-3.36-5.76-1.17-11.96-1.76-18.57-1.76-2.99,0-6.56.27-10.73.8-4.16.54-7.31,1.12-9.44,1.76v128.7h-47.7V103.47c8.53-2.99,18.62-5.81,30.25-8.49,11.63-2.66,24.6-4,38.9-4,2.56,0,5.65.16,9.28.48s7.25.75,10.89,1.28c3.63.54,7.25,1.18,10.88,1.92,3.63.75,6.72,1.65,9.28,2.72l-8,39.38h0Z"/>
+        <path class="fl0" d="M392.58,90.02c14.08,0,25.82,1.6,35.22,4.8,9.39,3.2,16.91,7.8,22.57,13.77,5.65,5.98,9.65,13.24,12.01,21.77,2.35,8.54,3.52,18.04,3.52,28.49v71.21c0,16.47-11.88,30.55-28.13,33.26-.12.02-.24.04-.36.06-12.16,2.03-26.89,3.04-44.18,3.04-10.88,0-20.76-.96-29.61-2.88-8.86-1.92-16.49-5.07-22.89-9.44-6.4-4.37-11.31-10.08-14.73-17.13-3.42-7.04-5.12-15.69-5.12-25.93s1.97-18.14,5.92-24.97,9.23-12.27,15.85-16.33c6.61-4.05,14.19-6.99,22.73-8.8,8.53-1.81,17.39-2.72,26.57-2.72,6.19,0,11.69.27,16.49.8,4.8.54,8.69,1.23,11.69,2.08v-4.48c0-8.11-2.46-14.62-7.36-19.53-4.91-4.91-13.45-7.36-25.61-7.36-8.11,0-16.12.59-24.01,1.76-7.9,1.18-14.73,2.83-20.49,4.96l-6.08-38.42c2.77-.85,6.24-1.76,10.41-2.72,4.16-.96,8.69-1.81,13.61-2.56,4.91-.74,10.08-1.39,15.53-1.92,5.44-.53,10.93-.8,16.49-.8h-.04ZM396.42,229.61c4.69,0,9.17-.11,13.45-.32,4.27-.21,7.68-.53,10.24-.96v-36.18c-1.92-.43-4.8-.85-8.64-1.28-3.84-.43-7.37-.64-10.57-.64-4.48,0-8.7.27-12.65.8-3.95.54-7.42,1.55-10.41,3.04-2.99,1.5-5.34,3.52-7.04,6.08-1.71,2.56-2.56,5.76-2.56,9.61,0,7.47,2.51,12.64,7.52,15.53,5.01,2.88,11.89,4.32,20.65,4.32h.01Z"/>
+        <path class="fl0" d="M531.76,262.9c-10.92-21.34-22.02-46.31-33.26-74.91-11.25-28.6-21.9-59.76-31.97-93.48h50.58c2.14,8.32,4.66,17.34,7.56,27.05,2.89,9.72,5.89,19.53,9,29.45,3.11,9.93,6.21,19.58,9.32,28.97s6.17,17.93,9.17,25.61c2.78-7.68,5.78-16.22,8.99-25.61,3.21-9.39,6.37-19.05,9.48-28.97s6.11-19.74,9-29.45c2.89-9.71,5.41-18.73,7.55-27.05h49.33c-10.06,33.72-20.71,64.88-31.95,93.48s-22.31,53.57-33.23,74.91h-39.59.02Z"/>
+        <path class="fl1" d="M786.35,257.14c-8.11,2.35-18.57,4.54-31.37,6.56-12.81,2.03-26.25,3.04-40.34,3.04s-26.2-1.92-35.69-5.76c-9.5-3.84-17.02-9.23-22.57-16.17-5.55-6.93-9.5-15.2-11.84-24.81-2.35-9.6-3.52-20.17-3.52-31.69v-93.8h47.7v88.04c0,15.37,2.03,26.47,6.08,33.3s11.63,10.24,22.73,10.24c3.41,0,7.04-.16,10.88-.48,3.84-.32,7.25-.69,10.24-1.12V94.51h47.7v162.63h0Z"/>
+        <path class="fl1" d="M955.7,257.14c-8.11,2.35-18.57,4.54-31.37,6.56-12.81,2.03-26.25,3.04-40.34,3.04s-26.2-1.92-35.69-5.76c-9.5-3.84-17.02-9.23-22.57-16.17-5.55-6.93-9.5-15.2-11.84-24.81-2.35-9.6-3.52-20.17-3.52-31.69v-93.8h47.7v88.04c0,15.37,2.03,26.47,6.08,33.3s11.63,10.24,22.73,10.24c3.41,0,7.04-.16,10.88-.48,3.84-.32,7.25-.69,10.24-1.12V94.51h47.7v162.63h0Z"/>
+      </svg>
+    </a>
+    <div class="footer-meta">
+      <span>© 2025 Bravuu. Todos os direitos reservados.</span>
+      <a href="#">Política de privacidade</a>
+      <a href="#">Termos de uso</a>
+      <a href="mailto:oi@bravuu.com.br">oi@bravuu.com.br</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+  // ── SCROLL PROGRESS ──
+  window.addEventListener('scroll', () => {
+    const h = document.documentElement;
+    const prog = (window.scrollY / (h.scrollHeight - h.clientHeight)) * 100;
+    document.getElementById('scrollProg').style.width = prog + '%';
+  });
+
+  // ── INTERSECTION OBSERVER ──
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('visible');
+        // Trigger counter if applicable
+        const counters = entry.target.querySelectorAll('[data-target]');
+        counters.forEach(el => animateCounter(el));
+      }
+    });
+  }, { threshold: 0.15 });
+
+  document.querySelectorAll('.pain-card, .how-step, .testimonial-card, .feature-visual, .fade-up').forEach(el => {
+    if (!el.classList.contains('visible')) observer.observe(el);
+  });
+
+  // ── COUNTER ANIMATION ──
+  function animateCounter(el) {
+    const target = parseFloat(el.dataset.target);
+    const isDecimal = target % 1 !== 0;
+    const duration = 1600;
+    const start = performance.now();
+    const update = (now) => {
+      const progress = Math.min((now - start) / duration, 1);
+      const ease = 1 - Math.pow(1 - progress, 3);
+      const current = target * ease;
+      el.textContent = isDecimal ? current.toFixed(1) : Math.floor(current);
+      if (progress < 1) requestAnimationFrame(update);
+      else el.textContent = isDecimal ? target.toFixed(1) : target;
+    };
+    requestAnimationFrame(update);
+  }
+
+  // Trigger counters already in view
+  document.querySelectorAll('[data-target]').forEach(el => {
+    const rect = el.getBoundingClientRect();
+    if (rect.top < window.innerHeight) animateCounter(el);
+  });
+
+  // ── FAQ TOGGLE ──
+  function toggleFaq(btn) {
+    const item = btn.closest('.faq-item');
+    const isOpen = item.classList.contains('open');
+    document.querySelectorAll('.faq-item.open').forEach(i => i.classList.remove('open'));
+    if (!isOpen) item.classList.add('open');
+  }
+
+  // ── FORM SUBMIT ──
+  function submitForm(inputId, wrapId, successId) {
+    const email = document.getElementById(inputId).value.trim();
+    if (!email || !email.includes('@')) {
+      const input = document.getElementById(inputId);
+      input.style.borderColor = '#EF4444';
+      input.style.boxShadow = '0 0 0 3px rgba(239,68,68,0.15)';
+      setTimeout(() => { input.style.borderColor = ''; input.style.boxShadow = ''; }, 2000);
+      return;
+    }
+    const form = document.getElementById(wrapId).querySelector('.capture-form, .final-form, div[style*="flex"]');
+    if (form) form.style.display = 'none';
+    const pricing = document.getElementById(wrapId).querySelector('div[style*="flex"]');
+    if (pricing) pricing.style.display = 'none';
+    document.getElementById(successId).classList.add('show');
+    // Update counter
+    const vagasEl = document.getElementById('vagas');
+    if (vagasEl) {
+      const n = parseInt(vagasEl.textContent) - 1;
+      vagasEl.textContent = n + (n === 1 ? ' vaga' : ' vagas');
+    }
+  }
+
+  // ── COUNTDOWN ──
+  function updateCountdown() {
+    const target = new Date();
+    target.setDate(target.getDate() + 7 - target.getDay()); // Next Sunday
+    target.setHours(23, 59, 59, 0);
+    const diff = target - new Date();
+    if (diff <= 0) { document.getElementById('countdown').textContent = 'hoje'; return; }
+    const d = Math.floor(diff / 86400000);
+    const h = Math.floor((diff % 86400000) / 3600000);
+    const m = Math.floor((diff % 3600000) / 60000);
+    document.getElementById('countdown').textContent = `${d}d ${h}h ${m}m`;
+  }
+  updateCountdown();
+  setInterval(updateCountdown, 60000);
+
+  // ── FEATURE TABS ──
+  document.querySelectorAll('.feature-item').forEach(item => {
+    item.addEventListener('click', () => {
+      document.querySelectorAll('.feature-item').forEach(i => i.classList.remove('active'));
+      item.classList.add('active');
+    });
+  });
+
+  // ── INPUT FOCUS FIX FOR PRICING ──
+  const pricingInput = document.getElementById('pricingEmail');
+  if (pricingInput) {
+    pricingInput.addEventListener('focus', () => {
+      pricingInput.style.borderColor = 'var(--purple)';
+      pricingInput.style.boxShadow = '0 0 0 4px rgba(123,92,240,0.12)';
+    });
+    pricingInput.addEventListener('blur', () => {
+      pricingInput.style.borderColor = '';
+      pricingInput.style.boxShadow = '';
+    });
+  }
+
+  // ── SMOOTH REVEAL ON LOAD ──
+  document.querySelectorAll('.fade-up').forEach((el, i) => {
+    el.style.transitionDelay = (i * 0.08) + 's';
+    setTimeout(() => el.classList.add('visible'), 100 + i * 80);
+  });
+</script>
+</body>
+</html>
